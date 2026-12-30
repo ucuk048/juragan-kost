@@ -51,9 +51,9 @@ local FOREIGN_CODES = { BDG = true }
 local data = {
 	flags = {},
 	upgradeItems = {},
-	opts = { reserve = 0, target = 99, room = 0, move = 2, repairWait = REPAIR_FIRST, gap = 0.01,
+	opts = { reserve = 0, target = 99, room = 0, move = 2, repairWait = REPAIR_FIRST, gap = 0,
 		antiAfk = true, autoRejoin = true, autoRetry = true, autoSpot = true, roiSort = true,
-		maxUpgradesPerCycle = 6, strictPelamar = true, hudBadge = true,
+		maxUpgradesPerCycle = 8, strictPelamar = true, hudBadge = true,
 		autoUpgrade = true, pelamarSafe = false, lang = "id", bx = 12, by = 120,
 		joy = false, joySize = 140, joyX = 30, joyY = 30, jumpPad = false, jumpSize = 80, jumpX = 30, jumpY = 40, padAlpha = 0.35,
 		speedOn = false, speed = 32, powerOn = false, power = 80, infJump = true, noclip = false,
@@ -81,7 +81,7 @@ dewa.presets = {
 	god = {
 		flags = { Maling = true, Tur = true, Perbaikan = true, Sewa = true, Pelamar = true, PindahMasuk = true,
 			Nongkrong = true, Paket = true, Sampah = true, Bersih = true, Bangun = true, Fasilitas = true, Petak = true },
-		opts = { gap = 0, reserve = 0, target = 99, repairWait = 0.5, maxUpgradesPerCycle = 8, autoUpgrade = true,
+		opts = { gap = 0, reserve = 0, target = 99, maxUpgradesPerCycle = 8, autoUpgrade = true,
 			pelamarSafe = false, strictPelamar = true, roiSort = true, autoRetry = true, autoSpot = true, autoRejoin = true, hudBadge = true },
 		allItems = true,
 	},
@@ -1273,7 +1273,7 @@ function dewa.activePreset()
 		end
 		if ok then
 			for k, v in pairs(preset.opts) do
-				if data.opts[k] ~= v then ok = false break end
+				if k ~= "repairWait" and data.opts[k] ~= v then ok = false break end
 			end
 		end
 		if ok and preset.allItems then
@@ -1294,7 +1294,10 @@ function dewa.applyPreset(name)
 	if preset.allItems then
 		for _, item in ipairs(ITEMS) do data.upgradeItems[item] = true end
 	end
-	if name == "god" then table.clear(fails) end
+	if name == "god" then
+		table.clear(fails)
+		data.opts.repairWait = math.min(data.opts.repairWait, 3)
+	end
 	save()
 	writeConfig()
 	local label = name == "safe" and T("Preset AMAN aktif", "SAFE preset active")
